@@ -1,4 +1,4 @@
-﻿# QueryMind — Complete Architecture, Business & Technology Overview
+# QueryMind — Complete Architecture, Business & Technology Overview
 
 > **Product Name:** QueryMind
 > **Category:** Open-Source, Business-Agnostic AI Knowledge & Live Database Assistant

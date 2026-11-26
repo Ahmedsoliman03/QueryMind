@@ -1,4 +1,4 @@
-﻿"""Verify QueryMind Playground Mode: empty start, 1-PDF / 3-question quota, bilingual UI."""
+"""Verify QueryMind Playground Mode: empty start, 1-PDF / 3-question quota, bilingual UI."""
 
 import io
 import sqlite3
