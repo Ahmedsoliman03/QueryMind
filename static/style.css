@@ -446,3 +446,30 @@ body {
   font-size: 0.95rem;
   color: var(--accent);
 }
+
+
+.intro-banner {
+  max-width: 1440px;
+  width: 100%;
+  margin: 14px auto 0;
+  padding: 0 24px;
+}
+
+.intro-content {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(30, 41, 59, 0.85));
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.intro-content h2 {
+  font-size: 0.98rem;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.intro-content p {
+  font-size: 0.86rem;
+  color: var(--text);
+  line-height: 1.55;
+}

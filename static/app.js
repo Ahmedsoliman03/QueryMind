@@ -1,4 +1,4 @@
-﻿const SESSION_KEY = "QueryMind_session_id";
+const SESSION_KEY = "QueryMind_session_id";
 const VISITOR_KEY = "QueryMind_visitor_id";
 const LANG_KEY = "QueryMind_lang";
 
@@ -38,7 +38,9 @@ const newSessionBtn = document.getElementById("newSessionBtn");
 
 const I18N = {
   en: {
-    toggle: "عربي",
+    toggle: "Arabic",
+    introTitle: "What is QueryMind?",
+    introDesc: "QueryMind is an open-source AI assistant microservice for your business. Connect your own PDFs (with automatic sector discovery) or a live read-only SQL database, and get accurate, grounded answers in Arabic or English—ready to plug into any Web or Mobile app.",
     copyClone: "Copy git clone",
     copiedClone: "Clone Copied!",
     setupBtn: "Self-Host & Docs",
@@ -68,7 +70,9 @@ const I18N = {
     uploading: "Uploading, parsing, and indexing PDF...",
   },
   ar: {
-    toggle: "EN",
+    toggle: "English",
+    introTitle: "إيه هو QueryMind؟",
+    introDesc: "QueryMind هو مساعد ذكاء اصطناعي مفتوح المصدر لأي بيزنس أو مشروع. ارفع ملفات الـ PDF الخاصة بشركتك (مع تقسيم تلقائي للقطاعات) أو وصّله بقاعدة بياناتك الحية (قراءة فقط)، واحصل على إجابات دقيقة بالعربي أو الإنجليزي جاهزة للربط مع أي موقع ويب أو تطبيق موبايل.",
     copyClone: "نسخ أمر Clone",
     copiedClone: "تم النسخ!",
     setupBtn: "الاستضافة والشرح",
@@ -108,6 +112,8 @@ function applyLanguage() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   langToggleBtn.textContent = t.toggle;
+  document.getElementById("introTitle").textContent = t.introTitle;
+  document.getElementById("introDesc").textContent = t.introDesc;
   if (copyCloneBtn) copyCloneBtn.textContent = t.copyClone;
   document.getElementById("setupBtn").textContent = t.setupBtn;
   newSessionBtn.textContent = t.newChat;
