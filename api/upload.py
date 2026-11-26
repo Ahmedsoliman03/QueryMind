@@ -8,7 +8,7 @@ from api.quota import check_and_increment_upload, resolve_visitor_id
 from api.schemas import UploadPDFResponse
 from config import settings
 from ingestion.ingest_pipeline import ingest_pdf
-from stores.registry import get_history_store
+from stores.registry import get_history_store, get_vector_store
 
 router = APIRouter(prefix="/api", tags=["Ingestion"])
 
@@ -30,6 +30,10 @@ async def upload_pdf(
     visitor_id = resolve_visitor_id(request) if settings.PLAYGROUND_MODE else None
     if visitor_id:
         check_and_increment_upload(visitor_id)
+        try:
+            get_vector_store().cleanup_expired(max_age_hours=24)
+        except Exception:
+            pass
 
     filename = file.filename or "uploaded.pdf"
     if not filename.lower().endswith(".pdf"):

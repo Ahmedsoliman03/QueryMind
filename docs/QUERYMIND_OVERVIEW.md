@@ -95,7 +95,7 @@ QueryMind uses the **Adapter + Plugin Registry Pattern** (`stores/registry.py`):
 - **Zero Secrets in Repo:** `.env` and local `.db`/`.pdf` files are excluded via `.gitignore`.
 - **Optional API Key Guard (`API_ACCESS_KEY`):** When set, all `/api/*` endpoints require a matching `X-API-Key` header.
 - **Toggleable UI (`ENABLE_UI`):** Set `ENABLE_UI=false` to run QueryMind as a purely headless backend API.
-- **24-Hour Playground Auto-Purge:** When running a public demo (`PLAYGROUND_MODE=true`), visitor uploads are isolated by `visitor_id` and automatically purged after 24 hours on startup (`cleanup_expired(max_age_hours=24)`), while per-visitor quotas enforce `1 PDF` and `3 Questions`.
+- **24-Hour Playground Auto-Purge:** When running a public demo (`PLAYGROUND_MODE=true`), the playground can run on local storage (`VECTOR_STORE=local` + `HISTORY_STORE=sqlite`) so external Qdrant/MongoDB quotas are untouched; visitor uploads are isolated by `visitor_id` and automatically purged after 24 hours on startup and new uploads (`cleanup_expired(max_age_hours=24)`), while per-visitor quotas enforce `1 PDF` and `3 Questions`.
 
 ---
 
