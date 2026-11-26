@@ -265,6 +265,11 @@
         s2: "Step 2: Start the Microservice (Docker or Python)",
         s3: "Step 3: Connect Your Data",
         s4: "Step 4: Call from Web, Mobile (Flutter), or Backend",
+        dbSecTitle: "How Read-Only Database Security Works (Built-In)",
+        dbSecBody:
+          "1) Table Allowlist: QueryMind ONLY sees tables listed in DB_ALLOWED_TABLES (passwords/payments stay hidden).\n" +
+          "2) SQL Guardrail: Every AI-generated query is validated before execution — only a single SELECT is allowed (INSERT/UPDATE/DELETE/DROP/comments are blocked) with automatic LIMIT 50.\n" +
+          "3) Recommended DB User: Create a read-only SQL user (GRANT SELECT) on your database for extra peace of mind.",
       },
       ar: {
         toggle: "English",
@@ -291,6 +296,11 @@
         s2: "الخطوة 2: شغّل السيرفيس (Docker أو Python)",
         s3: "الخطوة 3: وصّل بياناتك",
         s4: "الخطوة 4: اربطه بموقعك أو تطبيق الموبايل",
+        dbSecTitle: "إزاي حماية القراءة فقط (Read-Only) شغّالة؟",
+        dbSecBody:
+          "1) الجداول المسموحة فقط (DB_ALLOWED_TABLES): الـ AI مبيشوفش غير الجداول اللي بتكتبها بس (جداول الباسوردات والمدفوعات مخفية تماماً).\n" +
+          "2) حارس الأوامر (SQL Guardrail): الكود بيفحص أي أمر قبل تنفيذه وبيسمح بـ SELECT فقط (بيمنع DELETE/UPDATE/DROP/INSERT) وبيفرض LIMIT 50 أوتوماتيك.\n" +
+          "3) يُنصح بـ Read-Only User: اعمل يوزر في داتابيزك بصلاحية SELECT فقط (GRANT SELECT) لأمان مضاعف.",
       },
     };
 
@@ -382,11 +392,19 @@
         mode: mode,
       }, null, 2);
 
+      const dbSecurityBox = (mode === "database" || mode === "auto")
+        ? `<div class="step-box" style="border-color: rgba(20,184,166,0.5);">
+             <h4>${t.dbSecTitle}</h4>
+             <pre style="white-space: pre-wrap;">${t.dbSecBody}</pre>
+           </div>`
+        : "";
+
       stepsOut.innerHTML = `
         <div class="step-box">
           <h4>${t.s1}</h4>
           <pre>${envLines.join("\n")}</pre>
         </div>
+        ${dbSecurityBox}
         <div class="step-box">
           <h4>${t.s2}</h4>
           <pre>docker compose up -d\n# OR locally:\npip install -r requirements.txt && uvicorn main:app --port 8000</pre>
