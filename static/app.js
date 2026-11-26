@@ -12,6 +12,7 @@ let sessionId = localStorage.getItem(SESSION_KEY) || null;
 let lang = localStorage.getItem(LANG_KEY) || "en";
 
 const langToggleBtn = document.getElementById("langToggleBtn");
+const copyCloneBtn = document.getElementById("copyCloneBtn");
 const brandTitleEl = document.getElementById("brandTitle");
 const brandSubtitleEl = document.getElementById("brandSubtitle");
 const quotaCardEl = document.getElementById("quotaCard");
@@ -38,6 +39,8 @@ const newSessionBtn = document.getElementById("newSessionBtn");
 const I18N = {
   en: {
     toggle: "عربي",
+    copyClone: "Copy git clone",
+    copiedClone: "Clone Copied!",
     setupBtn: "Self-Host & Docs",
     newChat: "New Chat",
     subtitle: "Free Trial Test Mode • 1 PDF • 3 Questions",
@@ -66,6 +69,8 @@ const I18N = {
   },
   ar: {
     toggle: "EN",
+    copyClone: "نسخ أمر Clone",
+    copiedClone: "تم النسخ!",
     setupBtn: "الاستضافة والشرح",
     newChat: "محادثة جديدة",
     subtitle: "وضع التجربة المجانية • ملف PDF واحد • 3 أسئلة",
@@ -103,6 +108,7 @@ function applyLanguage() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   langToggleBtn.textContent = t.toggle;
+  if (copyCloneBtn) copyCloneBtn.textContent = t.copyClone;
   document.getElementById("setupBtn").textContent = t.setupBtn;
   newSessionBtn.textContent = t.newChat;
   brandSubtitleEl.textContent = t.subtitle;
@@ -133,6 +139,15 @@ langToggleBtn.addEventListener("click", () => {
   localStorage.setItem(LANG_KEY, lang);
   applyLanguage();
 });
+
+if (copyCloneBtn) {
+  copyCloneBtn.addEventListener("click", async () => {
+    const repo = copyCloneBtn.getAttribute("data-repo") || "https://github.com/Ahmedsoliman03/QueryMind.git";
+    await navigator.clipboard.writeText(`git clone ${repo}`);
+    copyCloneBtn.textContent = I18N[lang].copiedClone;
+    setTimeout(() => (copyCloneBtn.textContent = I18N[lang].copyClone), 1800);
+  });
+}
 
 function showUploadStatus(message, type) {
   uploadStatusEl.textContent = message;
@@ -185,6 +200,9 @@ async function loadConfigAndSectors() {
       const cfg = await cfgRes.json();
       document.title = `${cfg.business_name} — Playground`;
       brandTitleEl.textContent = `${cfg.business_name} Playground`;
+      if (copyCloneBtn && cfg.github_repo_url) {
+        copyCloneBtn.setAttribute("data-repo", cfg.github_repo_url);
+      }
       if (cfg.db_mode_enabled) modeGroupEl.classList.remove("hidden");
     }
     if (secRes.ok) {
