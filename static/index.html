@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueryMind — Free Trial Playground</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">DP</span>
+      <div>
+        <h1 id="brandTitle">QueryMind Playground</h1>
+        <p id="brandSubtitle" class="subtitle">Free Trial Test Mode</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="langToggleBtn" type="button" class="btn btn-ghost">عربي</button>
+      <a id="setupBtn" href="/landing" class="btn btn-ghost">Self-Host &amp; Docs</a>
+      <a href="/docs" target="_blank" class="btn btn-ghost">Swagger /docs</a>
+      <button id="newSessionBtn" type="button" class="btn btn-secondary">New Chat</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section id="quotaCard" class="card quota-card hidden">
+        <div class="trial-tag" id="trialTag">FREE TRIAL MODE</div>
+        <h2 id="quotaTitle">Your Test Allowance</h2>
+        <p id="quotaHint" class="hint">Upload 1 PDF and ask up to 3 questions. Clone QueryMind for unlimited use.</p>
+        <div class="quota-stats">
+          <div class="quota-item">
+            <span id="lblPdfLeft">PDF Uploads Left</span>
+            <strong id="pdfLeftVal">1 / 1</strong>
+          </div>
+          <div class="quota-item">
+            <span id="lblQLeft">Questions Left</span>
+            <strong id="qLeftVal">3 / 3</strong>
+          </div>
+        </div>
+        <a id="cloneCta" href="/landing" class="btn btn-secondary full-width" style="margin-top: 10px;">
+          Clone &amp; Self-Host Unlimited
+        </a>
+      </section>
+
+      <section class="card">
+        <h2 id="uploadTitle">1. Upload Your PDF</h2>
+        <p id="uploadHint" class="hint">Starts empty. Upload your own PDF to test Auto-Sector Discovery.</p>
+        <form id="uploadForm" class="upload-form">
+          <label id="lblUploadSec" class="field-label" for="uploadSectorMode">Sector Assignment</label>
+          <select id="uploadSectorMode" class="input">
+            <option value="auto" id="optAutoSec">Auto-Discover Sectors (AI)</option>
+            <option value="custom" id="optCustomSec">Specify Custom Sector</option>
+          </select>
+
+          <input
+            id="customSectorInput"
+            type="text"
+            class="input hidden"
+            placeholder="e.g. pricing_plans"
+            style="margin-top: 8px;"
+          />
+
+          <label id="lblPdfFile" class="field-label" for="pdfFile">PDF File</label>
+          <input id="pdfFile" type="file" accept=".pdf,application/pdf" class="file-input" required />
+
+          <button id="uploadBtn" type="submit" class="btn btn-primary full-width">
+            Upload &amp; Index PDF
+          </button>
+        </form>
+        <div id="uploadStatus" class="status-box hidden" role="status"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="queryTitle">2. Filter by Sector</h2>
+        <p id="queryHint" class="hint">Sectors appear automatically after uploading your PDF.</p>
+
+        <div id="modeGroup" class="hidden">
+          <label class="field-label" for="chatMode">Knowledge Mode</label>
+          <select id="chatMode" class="input">
+            <option value="pdf">PDF Knowledge Base</option>
+            <option value="database">Live Database (SQL)</option>
+            <option value="auto">Auto (Hybrid Router)</option>
+          </select>
+        </div>
+
+        <label id="lblTargetSec" class="field-label" for="chatSector">Target Sector</label>
+        <select id="chatSector" class="input">
+          <option value="all">All Sectors (0 items)</option>
+        </select>
+      </section>
+    </aside>
+
+    <section class="chat-panel">
+      <div id="chatMessages" class="chat-messages">
+        <div class="empty-state" id="emptyState">
+          <h3 id="emptyTitle">Welcome to QueryMind Playground</h3>
+          <p id="emptyDesc">Upload a PDF on the left to begin, then ask up to 3 questions to test how QueryMind answers strictly from your document.</p>
+        </div>
+      </div>
+
+      <form id="chatForm" class="chat-input-bar">
+        <input
+          id="chatInput"
+          type="text"
+          class="chat-input"
+          placeholder="Ask a question about your uploaded PDF..."
+          autocomplete="off"
+          required
+        />
+        <button id="sendBtn" type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

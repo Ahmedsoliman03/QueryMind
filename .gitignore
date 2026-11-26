@@ -1,0 +1,23 @@
+# Environment & secrets (NEVER commit)
+.env
+
+# Python
+venv/
+.venv/
+.uv_cache/
+.tmp/
+.hf_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local data & databases
+data/*.pdf
+data/*.db
+data/chroma/
+*.log
+
+# IDE
+.vscode/
+.idea/

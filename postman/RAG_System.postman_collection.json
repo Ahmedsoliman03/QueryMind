@@ -1,0 +1,153 @@
+{
+  "info": {
+    "name": "GymSpot RAG Chatbot API",
+    "_postman_id": "a7e5c210-4b9f-4f7c-8e33-9f2a1d4e6b01",
+    "description": "End-to-end Retrieval-Augmented Generation (RAG) REST API for GymSpot powered by FastAPI, HuggingFace all-MiniLM-L6-v2, Qdrant, MongoDB, and Gemini Flash-Lite.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"status\": \"ok\",\n  \"service\": \"GymSpot RAG Chatbot\",\n  \"version\": \"1.0.0\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Upload PDF",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            },
+            {
+              "key": "sector",
+              "value": "gyms_coaches_marketplace",
+              "type": "text",
+              "description": "Target business sector: gyms_coaches_marketplace | client_fitness_community | platform_governance"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/upload-pdf/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "upload-pdf", ""]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - PDF Indexed",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"filename\": \"gymspot_business_dataset.pdf\",\n  \"sector\": \"gyms_coaches_marketplace\",\n  \"pages_parsed\": 42,\n  \"chunks_indexed\": 1000\n}"
+        }
+      ]
+    },
+    {
+      "name": "Chat Query",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.session_id) {",
+              "  pm.collectionVariables.set('session_id', json.session_id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"How do Gyms and Coaches get approved on GymSpot?\",\n  \"sector\": \"gyms_coaches_marketplace\",\n  \"session_id\": null\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/chat/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "chat", ""]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Grounded Answer",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"session_id\": \"fca297d1-29cb-4fbf-afce-eca0dab07903\",\n  \"sector\": \"gyms_coaches_marketplace\",\n  \"answer\": \"Gyms and Coaches must submit an Access Request for Admin verification...\",\n  \"sources\": [\n    {\n      \"item_id\": \"GS-0001\",\n      \"sector\": \"gyms_coaches_marketplace\",\n      \"source_file\": \"gymspot_business_dataset.pdf\",\n      \"chunk_index\": 0,\n      \"score\": 0.6736,\n      \"content\": \"[GS-0001] [Sector: gyms_coaches_marketplace] GymSpot requires both Gyms and Coaches to submit an Access Request...\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Chat History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/history/{{session_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "history", "{{session_id}}"]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Session History",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"session_id\": \"fca297d1-29cb-4fbf-afce-eca0dab07903\",\n  \"messages\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Web Dashboard (HTML)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        }
+      }
+    }
+  ]
+}

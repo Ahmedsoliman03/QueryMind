@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueryMind — Open-Source AI Knowledge &amp; Database Assistant</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-dark: #042f2e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 60px;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .nav h1 { font-size: 1.15rem; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); }
+    .container { max-width: 1050px; margin: 0 auto; padding: 36px 20px; }
+    .hero { text-align: center; margin-bottom: 40px; }
+    .trial-pill {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.14);
+      border: 1px solid rgba(20, 184, 166, 0.4);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .hero h2 { font-size: 2.15rem; margin-bottom: 12px; }
+    .hero p { color: var(--muted); max-width: 720px; margin: 0 auto 24px; }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .clone-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      direction: ltr;
+    }
+    .clone-box code { color: var(--accent); font-size: 0.9rem; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 { font-size: 1.02rem; margin-bottom: 8px; color: var(--accent); }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+    .builder {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .builder h2 { margin-bottom: 6px; }
+    .builder-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .selectors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    select, input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .steps-out { display: flex; flex-direction: column; gap: 14px; }
+    .step-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .step-box h4 { font-size: 0.92rem; margin-bottom: 8px; color: var(--accent); }
+    pre {
+      background: #020617;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      direction: ltr;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="brand">
+      <span class="brand-badge">DP</span>
+      <h1>QueryMind</h1>
+    </div>
+    <div class="nav-links">
+      <button id="langToggleBtn" class="btn" type="button">عربي</button>
+      <a id="navTryBtn" href="/" class="btn btn-primary">Try Free Playground</a>
+      <a href="/docs" class="btn">Swagger /docs</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span id="trialPill" class="trial-pill">Open Source &bull; Free Trial Playground Available (1 PDF &bull; 3 Questions)</span>
+      <h2 id="heroTitle">Plug-and-Play AI Knowledge Engine for Any Business</h2>
+      <p id="heroDesc">
+        Drop-in microservice supporting PDF Knowledge Bases with Auto-Sector Discovery,
+        Live Read-Only SQL Databases, and pluggable storage adapters.
+      </p>
+      <div class="hero-actions">
+        <a id="heroTryBtn" href="/" class="btn btn-primary">Try Free Trial (1 PDF &bull; 3 Questions)</a>
+      </div>
+      <div class="clone-box">
+        <code id="cloneCmd">git clone https://github.com/Ahmedsoliman03/QueryMind.git</code>
+        <button id="copyCloneBtn" class="btn btn-primary" type="button">Copy Clone Command</button>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3 id="f1Title">1. PDF Mode + Auto-Sectors</h3>
+        <p id="f1Desc">Upload any raw PDF. AI automatically discovers 3-5 business sectors and indexes everything for fast filtered search.</p>
+      </div>
+      <div class="card">
+        <h3 id="f2Title">2. Live Read-Only SQL Mode</h3>
+        <p id="f2Desc">Connect PostgreSQL, MySQL, or SQLite with a strict table allowlist and SELECT-only SQL guardrails.</p>
+      </div>
+      <div class="card">
+        <h3 id="f3Title">3. Pluggable Storage</h3>
+        <p id="f3Desc">Run 100% locally with zero external accounts (Local Vectors + SQLite) or connect Qdrant, MongoDB, and Postgres.</p>
+      </div>
+    </section>
+
+    <section class="builder">
+      <h2 id="builderTitle">Interactive Setup &amp; Integration Guide</h2>
+      <p id="builderSub" class="builder-sub">Choose your stack below to generate tailored step-by-step instructions and .env config.</p>
+
+      <div class="selectors">
+        <div>
+          <label id="lblBiz" for="selBusiness">Business Name</label>
+          <input id="selBusiness" type="text" value="My Business" />
+        </div>
+        <div>
+          <label id="lblVec" for="selVector">Vector Database</label>
+          <select id="selVector">
+            <option value="local">Local (Zero Setup)</option>
+            <option value="qdrant">Qdrant Cloud / Self-Hosted</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblHist" for="selHistory">Chat History Database</label>
+          <select id="selHistory">
+            <option value="sqlite">SQLite (Zero Setup)</option>
+            <option value="mongodb">MongoDB Atlas</option>
+            <option value="postgres">PostgreSQL / MySQL</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblMode" for="selMode">Knowledge Source Mode</label>
+          <select id="selMode">
+            <option value="pdf">PDF Knowledge Base</option>
+            <option value="database">Live Read-Only SQL Database</option>
+            <option value="auto">Both (Hybrid Auto-Router)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="stepsOut" class="steps-out"></div>
+    </section>
+  </main>
+
+  <script>
+    const LANG_KEY = "QueryMind_lang";
+    let lang = localStorage.getItem(LANG_KEY) || "en";
+
+    const I18N = {
+      en: {
+        toggle: "عربي",
+        navTry: "Try Free Playground",
+        trialPill: "Open Source • Free Trial Playground Available (1 PDF • 3 Questions)",
+        heroTitle: "Plug-and-Play AI Knowledge Engine for Any Business",
+        heroDesc: "Drop-in microservice supporting PDF Knowledge Bases with Auto-Sector Discovery, Live Read-Only SQL Databases, and pluggable storage adapters.",
+        heroTry: "Try Free Trial (1 PDF • 3 Questions)",
+        copyBtn: "Copy Clone Command",
+        copied: "Copied!",
+        f1Title: "1. PDF Mode + Auto-Sectors",
+        f1Desc: "Upload any raw PDF. AI automatically discovers 3-5 business sectors and indexes everything for fast filtered search.",
+        f2Title: "2. Live Read-Only SQL Mode",
+        f2Desc: "Connect PostgreSQL, MySQL, or SQLite with a strict table allowlist and SELECT-only SQL guardrails.",
+        f3Title: "3. Pluggable Storage",
+        f3Desc: "Run 100% locally with zero external accounts (Local Vectors + SQLite) or connect Qdrant, MongoDB, and Postgres.",
+        builderTitle: "Interactive Setup & Integration Guide",
+        builderSub: "Choose your stack below to generate tailored step-by-step instructions and .env config.",
+        lblBiz: "Business Name",
+        lblVec: "Vector Database",
+        lblHist: "Chat History Database",
+        lblMode: "Knowledge Source Mode",
+        s1: "Step 1: Clone & Configure .env",
+        s2: "Step 2: Start the Microservice (Docker or Python)",
+        s3: "Step 3: Connect Your Data",
+        s4: "Step 4: Call from Web, Mobile (Flutter), or Backend",
+      },
+      ar: {
+        toggle: "EN",
+        navTry: "جرّب النسخة التجريبية",
+        trialPill: "مفتوح المصدر • مساحة تجربة مجانية متاحة (ملف PDF واحد • 3 أسئلة)",
+        heroTitle: "محرك ذكاء اصطناعي جاهز لأي بيزنس أو مشروع",
+        heroDesc: "سيرفيس مستقلة تدعم ملفات الـ PDF مع اكتشاف القطاعات تلقائياً، وقواعد البيانات الحية (قراءة فقط)، وحرية اختيار قواعد البيانات.",
+        heroTry: "جرّب مجاناً الآن (PDF واحد • 3 أسئلة)",
+        copyBtn: "نسخ أمر الـ Clone",
+        copied: "تم النسخ!",
+        f1Title: "1. وضع الـ PDF + اكتشاف القطاعات",
+        f1Desc: "ارفع أي PDF عادي، والذكاء الاصطناعي بيقسمه تلقائياً لـ 3–5 قطاعات بيزنس لتسريع البحث.",
+        f2Title: "2. وضع الداتابيز الحية (قراءة فقط)",
+        f2Desc: "اربط PostgreSQL أو MySQL أو SQLite مع تحديد الجداول المسموحة وحماية SELECT-only.",
+        f3Title: "3. حرية اختيار المخازن",
+        f3Desc: "شغّله محلياً بدون أي حسابات خارجية (Local + SQLite) أو اربط Qdrant و MongoDB و Postgres.",
+        builderTitle: "دليل التشغيل والربط التفاعلي",
+        builderSub: "اختار التكنولوجيز اللي عندك وهنطلعلك الخطوات وملف الـ .env جاهزين من الصفر.",
+        lblBiz: "اسم البيزنس",
+        lblVec: "قاعدة بيانات البحث (Vector DB)",
+        lblHist: "قاعدة بيانات المحادثات",
+        lblMode: "مصدر المعلومات",
+        s1: "الخطوة 1: نزّل المشروع واضبط ملف .env",
+        s2: "الخطوة 2: شغّل السيرفيس (Docker أو Python)",
+        s3: "الخطوة 3: وصّل بياناتك",
+        s4: "الخطوة 4: اربطه بموقعك أو تطبيق الموبايل",
+      },
+    };
+
+    const cloneCmdEl = document.getElementById("cloneCmd");
+    const copyCloneBtn = document.getElementById("copyCloneBtn");
+    const langToggleBtn = document.getElementById("langToggleBtn");
+    const selBusiness = document.getElementById("selBusiness");
+    const selVector = document.getElementById("selVector");
+    const selHistory = document.getElementById("selHistory");
+    const selMode = document.getElementById("selMode");
+    const stepsOut = document.getElementById("stepsOut");
+
+    function applyTranslations() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      langToggleBtn.textContent = t.toggle;
+      document.getElementById("navTryBtn").textContent = t.navTry;
+      document.getElementById("trialPill").textContent = t.trialPill;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("heroTryBtn").textContent = t.heroTry;
+      copyCloneBtn.textContent = t.copyBtn;
+      document.getElementById("f1Title").textContent = t.f1Title;
+      document.getElementById("f1Desc").textContent = t.f1Desc;
+      document.getElementById("f2Title").textContent = t.f2Title;
+      document.getElementById("f2Desc").textContent = t.f2Desc;
+      document.getElementById("f3Title").textContent = t.f3Title;
+      document.getElementById("f3Desc").textContent = t.f3Desc;
+      document.getElementById("builderTitle").textContent = t.builderTitle;
+      document.getElementById("builderSub").textContent = t.builderSub;
+      document.getElementById("lblBiz").textContent = t.lblBiz;
+      document.getElementById("lblVec").textContent = t.lblVec;
+      document.getElementById("lblHist").textContent = t.lblHist;
+      document.getElementById("lblMode").textContent = t.lblMode;
+      renderGuide();
+    }
+
+    langToggleBtn.addEventListener("click", () => {
+      lang = lang === "en" ? "ar" : "en";
+      localStorage.setItem(LANG_KEY, lang);
+      applyTranslations();
+    });
+
+    copyCloneBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(cloneCmdEl.textContent);
+      copyCloneBtn.textContent = I18N[lang].copied;
+      setTimeout(() => (copyCloneBtn.textContent = I18N[lang].copyBtn), 1800);
+    });
+
+    function renderGuide() {
+      const t = I18N[lang];
+      const biz = selBusiness.value.trim() || "My Business";
+      const vec = selVector.value;
+      const hist = selHistory.value;
+      const mode = selMode.value;
+
+      let envLines = [
+        `BUSINESS_NAME=${biz}`,
+        `GEMINI_API_KEY=your_gemini_api_key`,
+        `VECTOR_STORE=${vec}`,
+      ];
+
+      if (vec === "qdrant") {
+        envLines.push(`QDRANT_URL=https://your-cluster.cloud.qdrant.io`);
+        envLines.push(`QDRANT_API_KEY=your_qdrant_api_key`);
+        envLines.push(`QDRANT_COLLECTION=${biz.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_docs`);
+      }
+
+      envLines.push(`HISTORY_STORE=${hist}`);
+      if (hist === "mongodb") {
+        envLines.push(`MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/`);
+      } else if (hist === "postgres") {
+        envLines.push(`HISTORY_DB_URL=postgresql://user:pass@localhost:5432/rag_history`);
+      }
+
+      if (mode === "database" || mode === "auto") {
+        envLines.push(`DATABASE_URL=postgresql://readonly_user:pass@localhost:5432/app_db`);
+        envLines.push(`DB_ALLOWED_TABLES=jobs,applications,products`);
+      }
+
+      const dataStep = mode === "database"
+        ? `# No PDF upload needed! QueryMind introspects ONLY DB_ALLOWED_TABLES and enforces SELECT-only guardrails.`
+        : `curl -X POST http://localhost:8000/api/upload-pdf/ \\\n  -F "file=@company_docs.pdf" \\\n  -F "sector=auto"`;
+
+      const chatPayload = JSON.stringify({
+        query: "Ask a question about " + biz,
+        sector: "all",
+        mode: mode,
+      }, null, 2);
+
+      stepsOut.innerHTML = `
+        <div class="step-box">
+          <h4>${t.s1}</h4>
+          <pre>${envLines.join("\n")}</pre>
+        </div>
+        <div class="step-box">
+          <h4>${t.s2}</h4>
+          <pre>docker compose up -d\n# OR locally:\npip install -r requirements.txt && uvicorn main:app --port 8000</pre>
+        </div>
+        <div class="step-box">
+          <h4>${t.s3} (${mode.toUpperCase()})</h4>
+          <pre>${dataStep}</pre>
+        </div>
+        <div class="step-box">
+          <h4>${t.s4}</h4>
+          <pre>POST http://your-server:8000/api/chat/\nContent-Type: application/json\n\n${chatPayload}</pre>
+        </div>
+      `;
+    }
+
+    fetch("/api/config")
+      .then((r) => r.json())
+      .then((cfg) => {
+        if (cfg.github_repo_url) {
+          cloneCmdEl.textContent = `git clone ${cfg.github_repo_url}`;
+        }
+      })
+      .catch(() => {});
+
+    [selBusiness, selVector, selHistory, selMode].forEach((el) =>
+      el.addEventListener("input", renderGuide)
+    );
+    applyTranslations();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+services:
+  rag-service:
+    build: .
+    container_name: open-rag-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - hf_cache:/app/.hf_cache
+      - local_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  hf_cache:
+  local_data:

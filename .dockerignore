@@ -1,0 +1,12 @@
+venv/
+.venv/
+.uv_cache/
+.tmp/
+.hf_cache/
+__pycache__/
+*.pyc
+.env
+data/*.pdf
+data/chroma/
+data/history.db
+.git/
