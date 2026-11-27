@@ -9,12 +9,12 @@ from embeddings.embedder import generate_embedding
 from stores.registry import get_history_store, get_vector_store
 from stores.sql_reader import LiveSQLReader
 
-MIN_RELEVANCE_SCORE = 0.20
+MIN_RELEVANCE_SCORE = 0.15
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
 
 
 class RAGEngine:
-    """Retrieval-Augmented Generation orchestrator for GymSpot."""
+    """Retrieval-Augmented Generation orchestrator."""
 
     def __init__(self, sql_reader: LiveSQLReader | None = None) -> None:
         self.gemini_client = genai.Client(api_key=settings.GEMINI_API_KEY)
@@ -27,14 +27,13 @@ class RAGEngine:
         """Translate non-English (e.g. Arabic) queries to English for all-MiniLM-L6-v2 retrieval."""
         if not ARABIC_RE.search(query):
             return query
-        context_hint = f" ({settings.BUSINESS_CONTEXT})" if settings.BUSINESS_CONTEXT else ""
         try:
             resp = self.gemini_client.models.generate_content(
                 model=self.model_name,
                 contents=(
-                    "Translate the following Arabic question into concise English search keywords "
-                    f"for {settings.BUSINESS_NAME}{context_hint}. "
-                    "Return ONLY the English translation, nothing else.\n\n"
+                    "Translate the following Arabic question into concise English search keywords, "
+                    "preserving all person names, company names, and proper nouns accurately. "
+                    "Return ONLY the English keywords/question, nothing else.\n\n"
                     f"Question: {query}"
                 ),
             )
@@ -49,16 +48,17 @@ class RAGEngine:
         sector: str | None = None,
         top_k: int = 8,
         visitor_id: str | None = None,
-    ) -> list[dict[str, Any]]:
+    ) -> tuple[list[dict[str, Any]], str]:
         """Embed the (English-normalized) query and retrieve top-k matching chunks."""
         search_query = self._to_search_query(query)
         query_vector = generate_embedding(search_query)
-        return self.vector_store.search(
+        hits = self.vector_store.search(
             query_vector=query_vector,
             sector_filter=sector,
             top_k=top_k,
             visitor_id=visitor_id,
         )
+        return hits, search_query
 
     def build_prompt(
         self,
@@ -185,13 +185,29 @@ class RAGEngine:
                     }
                 ]
         else:
-            raw_chunks = self.retrieve(query=query, sector=sector, top_k=top_k, visitor_id=visitor_id)
-            relevant_chunks = [c for c in raw_chunks if float(c.get("score", 0)) >= MIN_RELEVANCE_SCORE]
+            raw_chunks, search_query = self.retrieve(
+                query=query, sector=sector, top_k=top_k, visitor_id=visitor_id
+            )
+            kw_tokens = {
+                w.lower()
+                for w in re.findall(r"[a-zA-Z0-9]{3,}", search_query)
+                if w.lower() not in {"who", "what", "when", "where", "how", "the", "and", "for", "are", "was"}
+            }
+            relevant_chunks = [
+                c
+                for c in raw_chunks
+                if float(c.get("score", 0)) >= MIN_RELEVANCE_SCORE
+                or any(tok in (c.get("content") or "").lower() for tok in kw_tokens)
+            ]
+            # In single-PDF Playground mode, always let the LLM inspect the visitor's top chunks if any exist
+            if not relevant_chunks and visitor_id and raw_chunks:
+                relevant_chunks = raw_chunks[:5]
 
             if not relevant_chunks:
                 answer_text = (
-                    f"No relevant information was found in the selected sector for your question about {settings.BUSINESS_NAME}. "
-                    "Try selecting 'all' sectors or rephrasing your question."
+                    "لم يتم العثور على معلومات ذات صلة في القطاع المحدد."
+                    if ARABIC_RE.search(query)
+                    else "No relevant information was found in the selected sector for your question."
                 )
                 sources = []
             else:
